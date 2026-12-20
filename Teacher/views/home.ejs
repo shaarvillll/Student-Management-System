@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Teacher Dashboard - Student Attendance Management System</title>
+  <link rel="stylesheet" href="/Teacher/homestyle.css" />
+  <script src="/Teacher/homestyle.js" defer></script>
+</head>
+<body>
+  <%
+    teacherName = teacher.full_name;
+    const currentTeacher = (typeof teacherName !== 'undefined' && teacherName)
+      ? teacherName
+      : 'Prof. Sybil A';
+    const currentDepartment = (typeof department !== 'undefined' && department)
+      ? department
+      : 'Department of Computer Science & Engineering';
+    const defaultClasses = [];
+    for(Cls of class_array) {
+      defaultClasses.push({ id: 'CS10' + Cls.teacher_class_id, name: 'CS-10' + Cls.teacher_class_id + ': ' + Cls.class_name, semester: 'Sem 1 · Section A', studentCount: Cls.studentCount });
+    }
+    
+    const classList = (typeof classes !== 'undefined' && Array.isArray(classes) && classes.length > 0)
+      ? classes
+      : defaultClasses;
+  %>
+
+  <header class="site-header">
+    <div class="container header-content">
+      <div>
+        <p class="system-label">Student Attendance Management System</p>
+        <h1 class="welcome-title">Welcome, <%= currentTeacher %></h1>
+        <p class="department-text"><%= currentDepartment %></p>
+      </div>
+      <div class="header-meta">
+        <span class="meta-label">Today's Date</span>
+        <strong id="todayDateText" class="meta-value">--</strong>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-layout">
+    <!-- Student Search Section -->
+    <section class="card search-section" aria-labelledby="searchHeading">
+      <div class="section-header">
+        <h2 id="searchHeading">Student Search</h2>
+        <span class="section-hint">Search across all your classes by student name or roll number</span>
+      </div>
+
+      <form class="search-form" id="studentSearchForm" role="search">
+        <label for="studentSearchInput" class="sr-only">Search by student name or roll number</label>
+        <input
+          type="search"
+          id="studentSearchInput"
+          class="search-input"
+          placeholder="Enter student name or roll number (e.g., Aarav or CS201-01)..."
+          autocomplete="off"
+        />
+        <button type="button" id="clearSearchBtn" class="btn-secondary" hidden>Clear</button>
+      </form>
+
+      <div id="searchResultsContainer" class="search-results" aria-live="polite">
+        <p class="search-placeholder">Type a student name or roll number to view matching records.</p>
+      </div>
+    </section>
+
+    <!-- Dashboard Grid: Classes + Calendar -->
+    <div class="dashboard-grid">
+      <!-- Classes Grid -->
+      <section class="card classes-section" aria-labelledby="classesHeading">
+        <div class="section-header">
+          <h2 id="classesHeading">Your Classes</h2>
+          <span class="section-count"><%= classList.length %> Active Classes</span>
+        </div>
+
+        <div class="classes-grid" id="classesGrid">
+          <% classList.forEach(function(cls) { %>
+            <a
+              class="class-card"
+              href="/show/<%= encodeURIComponent(cls.id) %>"
+              data-class-id="<%= cls.id %>"
+            >
+              <div class="class-card-top">
+                <span class="class-code"><%= cls.id %></span>
+                <span class="class-semester"><%= cls.semester || 'Regular Batch' %></span>
+              </div>
+              <h3 class="class-name"><%= cls.name %></h3>
+              <div class="class-card-footer">
+                <span class="student-count">
+                  <strong><%= cls.studentCount %></strong> Students
+                </span>
+                <span class="class-link-text">Open Class &rarr;</span>
+              </div>
+            </a>
+          <% }); %>
+        </div>
+      </section>
+
+      <!-- Attendance Calendar -->
+      <section class="card calendar-section" aria-labelledby="calendarHeading">
+        <div class="section-header">
+          <h2 id="calendarHeading">Attendance Calendar</h2>
+          <span class="section-hint">Submission overview</span>
+        </div>
+
+        <div class="calendar-controls">
+          <button type="button" id="prevMonthBtn" class="btn-nav" aria-label="Previous month">&lsaquo; Prev</button>
+          <h3 id="calendarMonthLabel" class="calendar-month-label">--</h3>
+          <button type="button" id="nextMonthBtn" class="btn-nav" aria-label="Next month">Next &rsaquo;</button>
+        </div>
+
+        <div class="calendar-weekdays" aria-hidden="true">
+          <span>Sun</span>
+          <span>Mon</span>
+          <span>Tue</span>
+          <span>Wed</span>
+          <span>Thu</span>
+          <span>Fri</span>
+          <span>Sat</span>
+        </div>
+
+        <div id="calendarGrid" class="calendar-grid" role="grid" aria-label="Monthly attendance calendar"></div>
+
+        <div class="calendar-legend" aria-label="Calendar status legend">
+          <div class="legend-item">
+            <span class="legend-dot legend-dot--submitted" aria-hidden="true"></span>
+            <span>Submitted</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-dot legend-dot--pending" aria-hidden="true"></span>
+            <span>Not Submitted (Working Day)</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-dot legend-dot--neutral" aria-hidden="true"></span>
+            <span>Holiday / Future Date</span>
+          </div>
+        </div>
+
+        <div id="calendarDateInfo" class="calendar-date-info" aria-live="polite">
+          Select a date to view attendance submission status.
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>Teacher Dashboard &middot; Frontend Preview (Sample Data Only)</p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Teacher Details - Admin Portal</title>
+  <link rel="stylesheet" href="/Admin/teacherstyle.css" />
+  <script src="/Admin/teacherstyle.js" defer></script>
+</head>
+<body
+  data-initial-teacher-id="<%= (typeof teacherId !== 'undefined' && teacherId) ? teacherId : '' %>"
+  data-initial-teacher-name="<%= (typeof teacher !== 'undefined' && teacher && teacher.name) ? teacher.name : '' %>"
+>
+  <%
+    const currentAdmin = (typeof adminName !== 'undefined' && adminName)
+      ? adminName
+      : 'Dr. Arvind Menon';
+    const fallbackTeacherName = (typeof teacher !== 'undefined' && teacher && teacher.full_name)
+      ? teacher.full_name
+      : 'Prof. Ananya Sharma';
+  %>
+
+  <header class="site-header">
+    <div class="container header-content">
+      <div class="header-left">
+        <a href="/" class="back-link">&larr; Back to Admin Dashboard</a>
+        <h1 id="teacherNameHeading" class="page-title"><%= fallbackTeacherName %></h1>
+        <p id="teacherMetaSubtitle" class="page-subtitle">
+          Teacher ID: -- CS10<%= teacher.teacher_id %> &middot; Read-Only Attendance View
+        </p>
+      </div>
+
+      <div class="header-right">
+        <div class="header-meta">
+          <span class="meta-label">Logged in as</span>
+          <strong class="meta-value"><%= currentAdmin %></strong>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-layout">
+    <!-- Teacher Info & Action Bar -->
+    <section class="card teacher-profile-card" aria-labelledby="teacherInfoHeading">
+      <div class="profile-top">
+        <div>
+          <h2 id="teacherInfoHeading">Teacher Details &amp; Quick Actions</h2>
+          <p class="section-hint">Read-only administrative oversight for assigned classes and students</p>
+        </div>
+        <div class="action-buttons-group">
+          <a href="/addstudent/<%= teacher.teacher_id %>" id="addStudentBtn" class="btn-primary">+ Add New Student</a>
+          <button type="button" id="editTeacherBtn" class="btn-secondary">Edit Teacher</button>
+          <button type="button" id="createClassBtn" class="btn-secondary">Create New Class</button>
+        </div>
+      </div>
+
+      <div id="navActionNotice" class="feedback-banner feedback-banner--info" role="status" aria-live="polite" hidden></div>
+
+      <div class="teacher-info-grid">
+        <div class="info-cell">
+          <span class="info-label">Teacher ID</span>
+          <strong id="detailTeacherId" class="info-value">CS10<%= teacher.teacher_id %></strong>
+        </div>
+        <div class="info-cell">
+          <span class="info-label">Email Address</span>
+          <strong id="detailTeacherEmail" class="info-value"><%= teacher.email %></strong>
+        </div>
+        <div class="info-cell">
+          <span class="info-label">Phone Number</span>
+          <strong id="detailTeacherPhone" class="info-value"><%= teacher.phone %></strong>
+        </div>
+        <div class="info-cell">
+          <span class="info-label">Assigned Classes</span>
+          <strong id="detailClassCount" class="info-value"><%= teacher.class_count %></strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- Top Grid: Today's Summary + Search/Sort/Class + Calendar -->
+    <div class="top-grid">
+      <div class="left-stack">
+        <!-- Today's Summary -->
+        <section class="card summary-section" aria-labelledby="todaySummaryHeading">
+          <div class="section-header">
+            <div>
+              <h2 id="todaySummaryHeading">Today's Attendance Summary</h2>
+              <p class="active-date-line">
+                Selected Date: <strong id="activeDateLabel">--</strong>
+              </p>
+            </div>
+            <span
+    id="dateStatusBadge"
+    class="status-badge <%= students.length > 0 && students.every(student => student.attendance_status !== 'Not Marked') ? 'status-badge--submitted' : 'status-badge--pending' %>">
+
+    <%= students.length > 0 && students.every(student => student.attendance_status !== 'Not Marked')
+        ? 'Submitted'
+        : 'Not Submitted' %>
+
+</span>
+          </div>
+
+          <div class="summary-cards">
+            <div class="stat-box stat-box--present">
+              <span class="stat-label">Present</span>
+              <strong id="summaryPresentCount" class="stat-value"><%= attendance.total_present %></strong>
+            </div>
+            <div class="stat-box stat-box--absent">
+              <span class="stat-label">Absent</span>
+              <strong id="summaryAbsentCount" class="stat-value"><%= attendance.total_absent %></strong>
+            </div>
+            <div class="stat-box stat-box--neutral">
+              <span class="stat-label">Not Marked</span>
+              <strong id="summaryNotMarkedCount" class="stat-value"><%= students.length - attendance.total_present - attendance.total_absent %></strong>
+            </div>
+            <div class="stat-box stat-box--percent">
+              <span class="stat-label">Attendance %</span>
+              <strong id="summaryPercentage" class="stat-value"><%= attendance.percentage %>%</strong>
+            </div>
+          </div>
+
+          <p class="summary-footnote">
+            Class: <strong id="activeClassLabel">--</strong> &middot;
+            Total Enrolled Students: <strong id="summaryTotalCount">0</strong>
+          </p>
+        </section>
+
+        <!-- Search, Class Filter, and Sort Controls -->
+        <section class="card controls-section" aria-label="Filter and sort student attendance">
+          <div class="controls-grid">
+            <div class="control-group">
+              <label for="classSelector" class="control-label">Assigned Class</label>
+              <select id="classSelector" class="control-select"></select>
+            </div>
+
+            <div class="control-group">
+              <label for="studentSearchInput" class="control-label">Search Student</label>
+              <div class="search-row">
+                <input
+                  type="search"
+                  id="studentSearchInput"
+                  class="control-input"
+                  placeholder="Name or roll number..."
+                  autocomplete="off"
+                />
+                <button type="button" id="clearSearchBtn" class="btn-secondary" hidden>Clear</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <label for="sortStudentsSelect" class="control-label">Sort Students By</label>
+              <select id="sortStudentsSelect" class="control-select">
+                <option value="roll-asc">Roll Number (Low to High)</option>
+                <option value="roll-desc">Roll Number (High to Low)</option>
+                <option value="name-asc">Student Name (A to Z)</option>
+                <option value="name-desc">Student Name (Z to A)</option>
+                <option value="status">Attendance Status</option>
+              </select>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Attendance Calendar -->
+      <section class="card calendar-section" aria-labelledby="teacherCalendarHeading">
+        <div class="section-header">
+          <h2 id="teacherCalendarHeading">Attendance Calendar</h2>
+          <span class="section-hint">Click a date to inspect</span>
+        </div>
+
+        <div class="calendar-controls">
+          <button type="button" id="prevMonthBtn" class="btn-nav" aria-label="Previous month">&lsaquo; Prev</button>
+          <h3 id="calendarMonthLabel" class="calendar-month-label">--</h3>
+          <button type="button" id="nextMonthBtn" class="btn-nav" aria-label="Next month">Next &rsaquo;</button>
+        </div>
+
+        <div class="calendar-weekdays" aria-hidden="true">
+          <span>Sun</span>
+          <span>Mon</span>
+          <span>Tue</span>
+          <span>Wed</span>
+          <span>Thu</span>
+          <span>Fri</span>
+          <span>Sat</span>
+        </div>
+
+        <div id="calendarGrid" class="calendar-grid" role="grid" aria-label="Teacher attendance calendar"></div>
+
+        <div class="calendar-legend" aria-label="Calendar status legend">
+          <div class="legend-item">
+            <span class="legend-dot legend-dot--submitted" aria-hidden="true"></span>
+            <span>Submitted</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-dot legend-dot--pending" aria-hidden="true"></span>
+            <span>Not Submitted</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-dot legend-dot--neutral" aria-hidden="true"></span>
+            <span>Holiday / Future</span>
+          </div>
+        </div>
+
+        <div id="selectedDateNote" class="calendar-date-info" aria-live="polite">
+          Showing today's read-only attendance view.
+        </div>
+      </section>
+    </div>
+
+    <!-- Read-Only Student Attendance Table -->
+    <section class="card table-section" aria-labelledby="attendanceTableHeading">
+      <div class="table-header-bar">
+        <div>
+          <h2 id="attendanceTableHeading">Student Attendance Table</h2>
+          <p class="section-hint" id="tableCountNote">Showing all students</p>
+        </div>
+        <span class="readonly-tag">Read-Only Admin View</span>
+      </div>
+
+      <div class="table-responsive">
+        <table class="attendance-table">
+          <thead>
+            <tr>
+              <th scope="col">S.No.</th>
+              <th scope="col">Roll No.</th>
+              <th scope="col">Student Name</th>
+              <th scope="col">Class</th>
+              <th scope="col">Attendance Status</th>
+            </tr>
+          </thead>
+          <% for(let i = 0; i < students.length; i++) {%>
+            <tbody id="studentTableBody">
+              <td><%= i + 1 %></td>
+              <td><%= students[i].roll_number %></td>
+              <td><%= students[i].full_name %></td>
+              <td><%= students[i].class_name %></td>
+              <td><%= students[i].attendance_status %></td>
+            </tbody>
+          <% } %>
+        </table>
+      </div>
+    </section>
+
+    <!-- Reports Section -->
+    <div class="reports-grid">
+      <!-- Weekly Attendance Report -->
+      <section class="card report-section" aria-labelledby="weeklyReportHeading">
+        <div class="section-header">
+          <div>
+            <h2 id="weeklyReportHeading">Weekly Attendance Report</h2>
+            <p class="section-hint" id="weeklyRangeLabel">Current Week (Mon &ndash; Sat)</p>
+          </div>
+        </div>
+
+        <div class="report-metrics">
+          <div class="metric-item">
+            <span class="metric-label">Total Present Records</span>
+            <strong id="weeklyPresentTotal" class="metric-value metric-present">0</strong>
+          </div>
+          <div class="metric-item">
+            <span class="metric-label">Total Absent Records</span>
+            <strong id="weeklyAbsentTotal" class="metric-value metric-absent">0</strong>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="report-table">
+            <thead>
+              <tr>
+                <th scope="col">Date</th>
+                <th scope="col">Day</th>
+                <th scope="col">Present</th>
+                <th scope="col">Absent</th>
+                <th scope="col">Attendance %</th>
+              </tr>
+            </thead>
+            <tbody id="weeklyReportBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Monthly Attendance Report -->
+      <section class="card report-section" aria-labelledby="monthlyReportHeading">
+        <div class="section-header report-header-with-select">
+          <div>
+            <h2 id="monthlyReportHeading">Monthly Attendance Report</h2>
+            <p class="section-hint">Day-wise attendance summary</p>
+          </div>
+          <div class="month-select-wrap">
+            <label for="monthSelector" class="control-label">Select Month</label>
+            <select id="monthSelector" class="control-select"></select>
+          </div>
+        </div>
+
+        <div class="report-metrics report-metrics--three">
+          <div class="metric-item">
+            <span class="metric-label">Total Present Records</span>
+            <strong id="monthlyPresentTotal" class="metric-value metric-present">0</strong>
+          </div>
+          <div class="metric-item">
+            <span class="metric-label">Total Absent Records</span>
+            <strong id="monthlyAbsentTotal" class="metric-value metric-absent">0</strong>
+          </div>
+          <div class="metric-item">
+            <span class="metric-label">Attendance Percentage</span>
+            <strong id="monthlyPercent" class="metric-value metric-navy">0.0%</strong>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="report-table">
+            <thead>
+              <tr>
+                <th scope="col">Date</th>
+                <th scope="col">Day</th>
+                <th scope="col">Present</th>
+                <th scope="col">Absent</th>
+                <th scope="col">Status</th>
+              </tr>
+            </thead>
+            <tbody id="monthlyReportBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>Admin Dashboard &middot; Student Attendance Management System (Frontend Preview Only)</p>
+    </div>
+  </footer>
+</body>
+</html>

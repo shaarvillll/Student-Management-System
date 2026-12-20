@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard - Student Attendance Management System</title>
+  <link rel="stylesheet" href="/Admin/adminstyle.css" />
+  <script src="/Admin/adminstyle.js" defer></script>
+</head>
+<body>
+  <%
+    const currentAdmin = (typeof adminName !== 'undefined' && adminName)
+      ? adminName
+      : 'Dr. Arvind Menon';
+    const currentRole = (typeof adminRole !== 'undefined' && adminRole)
+      ? adminRole
+      : 'Academic Administration & Attendance Oversight';
+    const defaultTeachers = [];
+    for(teacher of teacher_result) {
+      defaultTeachers.push({
+        id: teacher.teacher_id,
+        name: teacher.full_name,
+        email: teacher.email,
+        phone: teacher.phone,
+        assignedClasses: 3,
+        department: teacher.department
+      });
+    }
+    const teacherList = (typeof teachers !== 'undefined' && Array.isArray(teachers) && teachers.length > 0)
+      ? teachers
+      : defaultTeachers;
+  %>
+
+  <header class="site-header">
+    <div class="container header-content">
+      <div>
+        <p class="system-label">Student Attendance Management System &middot; Admin Portal</p>
+        <h1 class="welcome-title">Welcome, <%= currentAdmin %></h1>
+        <p class="department-text"><%= currentRole %></p>
+      </div>
+      <div class="header-actions">
+        <div class="header-meta">
+          <span class="meta-label">Today's Date</span>
+          <strong id="todayDateText" class="meta-value">--</strong>
+        </div>
+        <a href="/addteacher" class="btn-header-cta">+ Add New Teacher</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-layout">
+    <!-- Teachers Directory Section -->
+    <section class="card teachers-section" aria-labelledby="teachersHeading">
+      <div class="section-header section-header--with-action">
+        <div>
+          <h2 id="teachersHeading">Faculty &amp; Teachers</h2>
+          <p class="section-hint" id="teacherCountHint">
+            Showing <%= teacherList.length %> teachers &middot; Select any teacher card to view attendance details
+          </p>
+        </div>
+        <a href="/addteacher" class="btn-primary">+ Add New Teacher</a>
+      </div>
+
+      <form class="search-form" id="teacherSearchForm" role="search">
+        <label for="teacherSearchInput" class="sr-only">Search teachers by name, ID, or email</label>
+        <input
+          type="search"
+          id="teacherSearchInput"
+          class="search-input"
+          placeholder="Search teachers by name, Teacher ID, or email..."
+          autocomplete="off"
+        />
+        <button type="button" id="clearTeacherSearchBtn" class="btn-secondary" hidden>Clear</button>
+      </form>
+
+      <div class="teachers-grid" id="teachersGrid">
+        <% teacherList.forEach(function(teacher) { %>
+          <a
+            class="teacher-card"
+            href="/teacher/teacherId=<%= encodeURIComponent(teacher.id) %>"
+            data-teacher-id="<%= teacher.id %>"
+            data-teacher-name="<%= teacher.name %>"
+            data-teacher-email="<%= teacher.email %>"
+          >
+            <div class="teacher-card-top">
+              <span class="teacher-id-badge"><%= teacher.id %></span>
+              <span class="teacher-classes-count">
+                <strong><%= teacher.assignedClasses %></strong> Assigned Classes
+              </span>
+            </div>
+
+            <h3 class="teacher-name"><%= teacher.name %></h3>
+
+            <dl class="teacher-details-list">
+              <div class="teacher-detail-row">
+                <dt>Email</dt>
+                <dd><%= teacher.email %></dd>
+              </div>
+              <div class="teacher-detail-row">
+                <dt>Phone</dt>
+                <dd><%= teacher.phone %></dd>
+              </div>
+            </dl>
+
+            <div class="teacher-card-footer">
+              <span class="teacher-dept"><%= teacher.department || 'Academic Faculty' %></span>
+              <span class="card-link-text">View Details &rarr;</span>
+            </div>
+          </a>
+        <% }); %>
+      </div>
+
+      <p id="teacherEmptyState" class="empty-state" hidden>
+        No teachers found matching your search query.
+      </p>
+    </section>
+
+    <!-- System-Wide Attendance Reports -->
+    <div class="reports-grid">
+      <!-- Weekly System Report -->
+      <section class="card report-section" aria-labelledby="weeklySystemHeading">
+        <div class="section-header">
+          <div>
+            <h2 id="weeklySystemHeading">System Weekly Attendance Report</h2>
+            <p class="section-hint" id="weeklyRangeLabel">Current Week (Mon &ndash; Sat)</p>
+          </div>
+          <span class="scope-tag">All Classes</span>
+        </div>
+
+        <div class="report-metrics report-metrics--three">
+          <div class="metric-item">
+            <span class="metric-label">Total Present Records</span>
+            <strong id="weeklyPresentTotal" class="metric-value metric-present">0</strong>
+          </div>
+          <div class="metric-item">
+            <span class="metric-label">Total Absent Records</span>
+            <strong id="weeklyAbsentTotal" class="metric-value metric-absent">0</strong>
+          </div>
+          <div class="metric-item">
+            <span class="metric-label">System Attendance %</span>
+            <strong id="weeklyPercent" class="metric-value metric-navy">0.0%</strong>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="report-table">
+            <thead>
+              <tr>
+                <th scope="col">Date</th>
+                <th scope="col">Day</th>
+                <th scope="col">Present</th>
+                <th scope="col">Absent</th>
+                <th scope="col">Attendance %</th>
+              </tr>
+            </thead>
+            <tbody id="weeklyReportBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Monthly System Report -->
+      <section class="card report-section" aria-labelledby="monthlySystemHeading">
+        <div class="section-header report-header-with-select">
+          <div>
+            <h2 id="monthlySystemHeading">System Monthly Attendance Report</h2>
+            <p class="section-hint">Institution-wide day-wise summary</p>
+          </div>
+          <div class="month-select-wrap">
+            <label for="monthSelector" class="control-label">Select Month</label>
+            <select id="monthSelector" class="control-select"></select>
+          </div>
+        </div>
+
+        <div class="report-metrics report-metrics--three">
+          <div class="metric-item">
+            <span class="metric-label">Total Present Records</span>
+            <strong id="monthlyPresentTotal" class="metric-value metric-present">0</strong>
+          </div>
+          <div class="metric-item">
+            <span class="metric-label">Total Absent Records</span>
+            <strong id="monthlyAbsentTotal" class="metric-value metric-absent">0</strong>
+          </div>
+          <div class="metric-item">
+            <span class="metric-label">Attendance Percentage</span>
+            <strong id="monthlyPercent" class="metric-value metric-navy">0.0%</strong>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="report-table">
+            <thead>
+              <tr>
+                <th scope="col">Date</th>
+                <th scope="col">Day</th>
+                <th scope="col">Present</th>
+                <th scope="col">Absent</th>
+                <th scope="col">Status</th>
+              </tr>
+            </thead>
+            <tbody id="monthlyReportBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>Admin Dashboard &middot; Student Attendance Management System (Frontend Preview Only)</p>
+    </div>
+  </footer>
+</body>
+</html>

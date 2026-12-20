@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Add New Student - Admin Portal</title>
+  <link rel="stylesheet" href="/Admin/addstudent.css" />
+  <script src="/Admin/addstudent.js" defer></script>
+</head>
+<body>
+  <%
+    const currentAdmin = (typeof adminName !== 'undefined' && adminName)
+      ? adminName
+      : 'Dr. Arvind Menon';
+  %>
+
+  <header class="site-header">
+    <div class="container header-content">
+      <div>
+        <a href="/teacher" id="backNavLink" class="back-link">&larr; Back to Teacher Details</a>
+        <h1 class="page-title">Add New Student</h1>
+        <p class="page-subtitle">Enroll a student into an assigned class roster</p>
+      </div>
+      <div class="header-meta">
+        <span class="meta-label">Admin</span>
+        <strong class="meta-value"><%= currentAdmin %></strong>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-layout">
+    <section class="card form-card" aria-labelledby="addStudentFormHeading">
+      <div class="section-header">
+        <div>
+          <h2 id="addStudentFormHeading">Student Enrollment Form</h2>
+          <p class="section-hint">All fields marked with * are required</p>
+        </div>
+      </div>
+
+      <div id="formFeedback" class="feedback-banner" role="status" aria-live="polite" hidden></div>
+
+      <form method = "post" id="addStudentForm" class="entity-form" novalidate action = "/addstudent/<%= id %>">
+        <div class="form-grid">
+          <div class="form-group form-group--full">
+            <label for="studentFullName" class="form-label">Student Full Name *</label>
+            <input
+              type="text"
+              id="studentFullName"
+              name="fullName"
+              class="form-control"
+              placeholder="e.g., Aarav Mehta"
+              required
+            />
+            <span class="field-error" id="errorStudentFullName"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="studentRollNumber" class="form-label">Roll Number *</label>
+            <input
+              type="text"
+              id="studentRollNumber"
+              name="rollNumber"
+              class="form-control"
+              placeholder="e.g., CS201-16"
+              required
+            />
+            <span class="field-error" id="errorStudentRollNumber"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="studentId" class="form-label">Student ID *</label>
+            <input
+              type="text"
+              id="studentId"
+              name="studentId"
+              class="form-control"
+              placeholder="e.g., STU-2026-058"
+              required
+            />
+            <span class="field-error" id="errorStudentId"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="studentEmail" class="form-label">Email Address *</label>
+            <input
+              type="email"
+              id="studentEmail"
+              name="email"
+              class="form-control"
+              placeholder="e.g., aarav.mehta@student.college.edu"
+              required
+            />
+            <span class="field-error" id="errorStudentEmail"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="studentPhone" class="form-label">Phone Number *</label>
+            <input
+              type="tel"
+              id="studentPhone"
+              name="phone"
+              class="form-control"
+              placeholder="e.g., 9876543210"
+              required
+            />
+            <span class="field-error" id="errorStudentPhone"></span>
+          </div>
+
+          <div class="form-group form-group--full">
+            <label for="studentClassSelect" class="form-label">Select Class *</label>
+            
+            <select id="studentClassSelect" name="classId" class="form-control" required>
+              <option value="">-- Select Class --</option>
+              <% classList.forEach(function(cls) { %>
+                <option value = "<%=cls.class_name %>" ><%= cls.class_name %></option>
+              <% }); %>
+            </select>
+            <span class="field-error" id="errorStudentClassSelect"></span>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <a href="/teacher" id="cancelStudentBtn" class="btn-secondary">Cancel</a>
+          <button type="submit" id="submitStudentBtn" class="btn-primary">Add Student</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>Admin Dashboard &middot; Student Attendance Management System (Frontend Preview Only)</p>
+    </div>
+  </footer>
+</body>
+</html>

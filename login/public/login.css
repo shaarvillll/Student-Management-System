@@ -1,0 +1,278 @@
+:root {
+  --bg-page: #f4f6f9;
+  --bg-card: #ffffff;
+  --navy: #1b365d;
+  --navy-dark: #102542;
+  --navy-soft: #eef2f7;
+  --text-primary: #1f2937;
+  --text-muted: #526071;
+  --border: #d5dde6;
+  --red-bg: #fee2e2;
+  --red-text: #991b1b;
+  --red-border: #fca5a5;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  line-height: 1.5;
+  min-height: 100vh;
+}
+
+.login-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 430px;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  border-top: 5px solid var(--navy);
+  border-radius: 8px;
+  padding: 32px 28px 28px;
+  box-shadow: 0 8px 24px rgba(16, 37, 66, 0.08);
+}
+
+/* Header */
+.login-header {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.brand-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 12px;
+  margin-bottom: 12px;
+  background-color: var(--navy-soft);
+  color: var(--navy);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.login-title {
+  margin: 0;
+  font-size: 1.625rem;
+  font-weight: 700;
+  color: var(--navy);
+  line-height: 1.25;
+}
+
+.login-subtitle {
+  margin: 6px 0 0;
+  font-size: 0.9375rem;
+  color: var(--text-muted);
+}
+
+/* Role Selector */
+.role-selector {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 5px;
+  background-color: var(--navy-soft);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  margin-bottom: 10px;
+}
+
+.role-btn {
+  padding: 10px 14px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  font-family: inherit;
+  color: var(--text-muted);
+  background-color: transparent;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.role-btn:hover:not(.is-active) {
+  color: var(--navy);
+  background-color: rgba(255, 255, 255, 0.7);
+}
+
+.role-btn.is-active {
+  background-color: var(--navy);
+  color: #ffffff;
+  border-color: var(--navy-dark);
+  box-shadow: 0 2px 6px rgba(16, 37, 66, 0.18);
+}
+
+.role-btn:focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: 2px;
+}
+
+.role-hint {
+  margin: 0 0 18px;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.role-hint strong {
+  color: var(--navy);
+}
+
+/* Error Alert */
+.error-banner {
+  margin-bottom: 16px;
+  padding: 10px 12px;
+  background-color: var(--red-bg);
+  color: var(--red-text);
+  border: 1px solid var(--red-border);
+  border-radius: 5px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+/* Form */
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--navy);
+}
+
+.form-input {
+  width: 100%;
+  padding: 11px 13px;
+  font-size: 0.95rem;
+  font-family: inherit;
+  color: var(--text-primary);
+  background-color: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.form-input::placeholder {
+  color: #94a3b8;
+}
+
+.form-input:focus {
+  outline: none;
+  border-color: var(--navy);
+  box-shadow: 0 0 0 3px rgba(27, 54, 93, 0.15);
+}
+
+/* Password Field & Toggle Button */
+.password-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.password-input {
+  padding-right: 44px;
+}
+
+.password-toggle-btn {
+  position: absolute;
+  right: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background-color: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.password-toggle-btn:hover {
+  background-color: var(--navy-soft);
+  color: var(--navy);
+}
+
+.password-toggle-btn:focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: 1px;
+}
+
+.eye-icon[hidden] {
+  display: none;
+}
+
+/* Submit Button */
+.btn-login {
+  width: 100%;
+  margin-top: 4px;
+  padding: 12px 18px;
+  font-size: 1rem;
+  font-weight: 700;
+  font-family: inherit;
+  color: #ffffff;
+  background-color: var(--navy);
+  border: 1px solid var(--navy-dark);
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background-color 0.18s ease, transform 0.1s ease, box-shadow 0.18s ease;
+}
+
+.btn-login:hover {
+  background-color: var(--navy-dark);
+  box-shadow: 0 3px 10px rgba(16, 37, 66, 0.2);
+}
+
+.btn-login:active {
+  transform: translateY(1px);
+  background-color: #0b1b33;
+  box-shadow: none;
+}
+
+.btn-login:focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: 2px;
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+  .login-card {
+    padding: 24px 18px 22px;
+  }
+
+  .login-title {
+    font-size: 1.45rem;
+  }
+
+  .role-btn {
+    padding: 9px 10px;
+    font-size: 0.875rem;
+  }
+}
